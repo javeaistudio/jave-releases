@@ -31,7 +31,7 @@ DEPS="$WORK/vcpkg/installed/jave-osx"
 cd "$WORK/src"; git checkout -q "$FFMPEG_COMMIT"
 # Only our own libraries: nothing from Homebrew may slip in.
 export PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig" PKG_CONFIG_PATH=
-./configure --prefix="$OUT" --install-name-dir=@rpath --cc="clang -arch $ARCH" --arch="$ARCH" ${CROSS[@]+"${CROSS[@]}"} \
+./configure --prefix="$OUT" --install-name-dir=@rpath --cc="clang -arch $ARCH" --cxx="clang++ -arch $ARCH" --objcc="clang -arch $ARCH" --arch="$ARCH" ${CROSS[@]+"${CROSS[@]}"} \
   --pkg-config-flags=--static --disable-autodetect --disable-debug --disable-doc --disable-ffplay \
   --enable-shared --disable-static --enable-version3 --enable-pthreads \
   --enable-videotoolbox --enable-audiotoolbox --enable-securetransport --enable-opencl \

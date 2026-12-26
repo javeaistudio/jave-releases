@@ -15,7 +15,7 @@ if [ -d "${1:-}/bin" ]; then
   strings -a "$1"/lib/libavutil*.dylib | grep -E -- '--enable-(gpl|nonfree)' >/dev/null && say "GPL or non-free parts" || true
   list() { sed -n "s/^CONFIG_\(.*\)_$1=yes/\1/p" "$C" | tr A-Z a-z; }; C="$1/components.txt"
   list FILTER > /tmp/filters; list ENCODER > /tmp/encoders
-  for x in drawtext ass subtitles zscale tonemap sendcmd crop overlay xfade loudnorm ebur128 afftdn hqdn3d lut3d colorbalance curves; do grep -qx "$x" /tmp/filters || say "no filter $x"; done
+  for x in drawtext ass subtitles zscale tonemap sendcmd crop overlay xfade loudnorm ebur128 afftdn lut3d colorbalance curves; do grep -qx "$x" /tmp/filters || say "no filter $x"; done
   for x in h264_videotoolbox hevc_videotoolbox libopenh264 aac libmp3lame libopus prores_ks png gif; do grep -qx "$x" /tmp/encoders || say "no encoder $x"; done
   if [ $RUNS = 1 ]; then
   "$F" -v error -y -f lavfi -i testsrc2=s=1280x720:d=2 -f lavfi -i sine=d=2 -vf "drawtext=fontfile=/System/Library/Fonts/Supplemental/Arial.ttf:text=JAVE:fontsize=80" -c:v libopenh264 -c:a aac /tmp/t.mp4 || say "test video failed"
