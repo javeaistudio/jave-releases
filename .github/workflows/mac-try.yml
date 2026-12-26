@@ -1,0 +1,34 @@
+name: Mac app on Apple silicon
+# Runs the arm64 app from a draft on a real Apple-silicon machine. When GitHub
+# has none free, the job ends after 15 minutes without starting: run it again.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release that holds JAVE-Mac.zip and payload.tar.gz
+        required: true
+permissions:
+  contents: write
+jobs:
+  try:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: |
+          gh release download "$TAG" -p JAVE-Mac.zip -p payload.tar.gz -D in
+          tar -xzf in/payload.tar.gz -C in ./swap.sh
+      - run: bash mac/try-app.sh in/JAVE-Mac.zip in/swap.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-picture-apple-silicon
+          path: work/titled.png
+          if-no-files-found: ignore
