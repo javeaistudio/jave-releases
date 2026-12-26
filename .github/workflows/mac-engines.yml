@@ -11,7 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         engine: [ffmpeg, whisper]
-    runs-on: macos-15
+        arch: [arm64, x86_64]
+    # Apple-silicon machines never started for this account; an Intel one
+    # builds for both chips. x86_64 is the build that gets run and tested here.
+    runs-on: macos-26-intel
+    env:
+      ARCH: ${{ matrix.arch }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
@@ -19,9 +24,9 @@ jobs:
         if: matrix.engine == 'ffmpeg'
       - run: bash mac/build-${{ matrix.engine }}.sh
       - run: bash mac/check-engines.sh "$PWD/work/${{ matrix.engine }}"
-      - run: tar -czf ${{ matrix.engine }}-mac-arm64.tar.gz -C work ${{ matrix.engine }}
+      - run: tar -czf ${{ matrix.engine }}-mac-${{ matrix.arch }}.tar.gz -C work ${{ matrix.engine }}
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.engine }}-mac-arm64
-          path: ${{ matrix.engine }}-mac-arm64.tar.gz
+          name: ${{ matrix.engine }}-mac-${{ matrix.arch }}
+          path: ${{ matrix.engine }}-mac-${{ matrix.arch }}.tar.gz
           compression-level: 0
