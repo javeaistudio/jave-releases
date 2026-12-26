@@ -38,7 +38,9 @@ cd "$ROOT"
 CSC_IDENTITY_AUTO_DISCOVERY=false npx --yes "electron-builder@$(pin builder)" --mac dmg zip "--$ARCH" \
   --projectDir "$APP" --config "$WORK/payload/build/electron-builder.mac.json" \
   "--config.electronVersion=$(pin electron)" "--config.directories.output=$WORK/release" \
-  "--config.directories.buildResources=$WORK/payload/build" --publish never
+  "--config.directories.buildResources=$WORK/payload/build" \
+  "--config.mac.entitlements=$WORK/payload/build/entitlements.mac.plist" \
+  "--config.mac.entitlementsInherit=$WORK/payload/build/entitlements.mac.plist" --publish never
 BUILT="$WORK/release/mac"; [ "$ARCH" = arm64 ] && BUILT="$WORK/release/mac-arm64"
 codesign --verify --deep --strict "$BUILT/JAVE.app"; echo "signature is whole"
 # Every program inside must be for this chip (or for both).
