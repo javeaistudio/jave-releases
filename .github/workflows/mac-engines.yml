@@ -1,0 +1,27 @@
+name: Mac engines
+# Builds the open-source programs JAVE for Mac ships with. By hand, and only
+# when a version changes. Standard machines: free in a public repository.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [ffmpeg, whisper]
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install -q nasm pkgconf autoconf autoconf-archive automake libtool meson ninja
+        if: matrix.engine == 'ffmpeg'
+      - run: bash mac/build-${{ matrix.engine }}.sh
+      - run: bash mac/check-engines.sh "$PWD/work/${{ matrix.engine }}"
+      - run: tar -czf ${{ matrix.engine }}-mac-arm64.tar.gz -C work ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.engine }}-mac-arm64
+          path: ${{ matrix.engine }}-mac-arm64.tar.gz
+          compression-level: 0
