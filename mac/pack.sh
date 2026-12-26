@@ -49,4 +49,9 @@ for f in "$BUILT/JAVE.app/Contents/MacOS/JAVE" "$BUILT/JAVE.app/Contents/Resourc
   "$BUILT/JAVE.app/Contents/Resources/app/vendor/whisper/whisper-cli" "$BUILT/JAVE.app/Contents/Resources/app/vendor/yt-dlp/yt-dlp"; do
   lipo -archs "$f" | grep -qw "$WANT" || { echo "wrong chip or missing: $f"; exit 1; }
 done; echo "every program is for $WANT"
+# What Windows ships with a native part must be in the finished app too.
+IN="$BUILT/JAVE.app/Contents/Resources/app/node_modules"
+for m in "@openai/codex-darwin-$ARCH" "@lydell/node-pty-darwin-$ARCH" onnxruntime-node; do
+  [ -f "$IN/$m/package.json" ] && echo "in the app: $m" || { echo "missing in the app: $m"; exit 1; }
+done
 ls -la "$WORK/release"
