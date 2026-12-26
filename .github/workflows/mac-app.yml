@@ -1,0 +1,55 @@
+name: Mac app
+# Packages one JAVE version for Mac: takes payload.tar.gz from the draft
+# release, tests the finished app, and adds it to the same draft.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release that holds payload.tar.gz
+        required: true
+      attach:
+        description: Add the Mac files to the draft
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: mac-app-${{ inputs.tag }}
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: corepack enable || npm i -g corepack
+      - uses: actions/cache@v5
+        with:
+          path: work/cache
+          key: models-v1
+      - name: Get the finished files
+        run: |
+          mkdir -p in
+          gh release download "$TAG" -p payload.tar.gz -D in
+          gh release download engines-mac-v1 -p '*.tar.gz' -D in
+      - run: bash mac/pack.sh in/payload.tar.gz in/ffmpeg-mac-arm64.tar.gz in/whisper-mac-arm64.tar.gz
+      - name: Test the app from the download
+        run: |
+          mkdir -p work/try && ditto -xk work/release/JAVE-Mac.zip work/try
+          say -o work/speech.aiff "This video was made with a video editor on a Mac."
+          SMOKE_KEEP="$PWD/work/titled.png" node mac/smoke.mjs "$PWD/work/try/JAVE.app/Contents/MacOS/JAVE" "$PWD/work/try/JAVE.app/Contents/Resources/app" "$PWD/work/speech.aiff"
+          hdiutil verify -quiet work/release/JAVE-Mac.dmg
+      - name: Try an update
+        timeout-minutes: 8
+        run: bash mac/try-update.sh "$PWD/work/try/JAVE.app" work/payload/swap.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: test-picture
+          path: work/titled.png
+      - if: inputs.attach
+        run: gh release upload "$TAG" work/release/JAVE-Mac.dmg work/release/JAVE-Mac.zip --clobber
