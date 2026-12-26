@@ -39,7 +39,7 @@ export PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig" PKG_CONFIG_PATH=
   --enable-libfreetype --enable-libharfbuzz --enable-libfribidi --enable-libass --enable-libzimg \
   --enable-libopenh264 --enable-libmp3lame --enable-libopus --enable-libvorbis --enable-libdav1d \
   --enable-libvpx --enable-libwebp \
-  --extra-cflags="-I$DEPS/include" --extra-ldflags="-L$DEPS/lib" --extra-libs="-lc++" \
+  --extra-cflags="-I$DEPS/include" --extra-ldflags="-L$DEPS/lib" --extra-libs="-lc++ -liconv" \
   --extra-ldexeflags="-Wl,-rpath,@loader_path/../lib" || { tail -40 ffbuild/config.log; exit 1; }
 make -j"$(sysctl -n hw.ncpu)" >/dev/null
 make install >/dev/null
