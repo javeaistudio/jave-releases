@@ -12,7 +12,7 @@ jobs:
       matrix:
         engine: [ffmpeg, whisper]
         arch: [arm64, x86_64]
-    # Apple-silicon machines never started for this account; an Intel one
+    # GitHub is short of Apple-silicon machines (runner-images issue 15291); an Intel one
     # builds for both chips. x86_64 is the build that gets run and tested here.
     runs-on: macos-26-intel
     env:
@@ -20,7 +20,16 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - run: brew install -q nasm pkgconf autoconf autoconf-archive automake libtool meson ninja
+      # Homebrew has no ready-made Intel packages any more and compiles what is
+      # missing: keep to small tools, and take Meson from pipx (no Python build).
+      - run: |
+          for t in nasm autoconf autoconf-archive automake libtool; do brew list $t >/dev/null 2>&1 || brew install -q $t || true; done
+          pipx install meson
+          for t in nasm autoconf automake glibtoolize pkg-config ninja meson cmake; do command -v $t || { echo "missing $t"; exit 1; }; done
+        timeout-minutes: 15
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
         if: matrix.engine == 'ffmpeg'
       - run: bash mac/build-${{ matrix.engine }}.sh
       - run: bash mac/check-engines.sh "$PWD/work/${{ matrix.engine }}"
