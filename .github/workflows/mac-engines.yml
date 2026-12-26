@@ -31,7 +31,19 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
         if: matrix.engine == 'ffmpeg'
+      # Finished libraries, so that a second try does not compile them again.
+      - uses: actions/cache/restore@v5
+        if: matrix.engine == 'ffmpeg'
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-${{ matrix.arch }}-${{ github.run_id }}
+          restore-keys: vcpkg-${{ matrix.arch }}-
       - run: bash mac/build-${{ matrix.engine }}.sh
+      - uses: actions/cache/save@v5
+        if: always() && matrix.engine == 'ffmpeg'
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-${{ matrix.arch }}-${{ github.run_id }}
       - run: bash mac/check-engines.sh "$PWD/work/${{ matrix.engine }}"
       - run: tar -czf ${{ matrix.engine }}-mac-${{ matrix.arch }}.tar.gz -C work ${{ matrix.engine }}
       - uses: actions/upload-artifact@v7

@@ -20,7 +20,10 @@ set(VCPKG_BUILD_TYPE release)
 T
 [ -d "$WORK/vcpkg" ] || git clone -q --depth 1 https://github.com/microsoft/vcpkg "$WORK/vcpkg"
 "$WORK/vcpkg/bootstrap-vcpkg.sh" -disableMetrics >/dev/null
-"$WORK/vcpkg/vcpkg" install --triplet jave-osx --overlay-triplets="$WORK/triplets" \
+# An empty default search path: a library may not find this machine's Homebrew
+# (libass did, and then needed a fontconfig that people's Macs do not have).
+mkdir -p "$WORK/none"
+PKG_CONFIG_LIBDIR="$WORK/none" "$WORK/vcpkg/vcpkg" install --triplet jave-osx --overlay-triplets="$WORK/triplets" \
   freetype 'harfbuzz[core,freetype]' fribidi libass zimg openh264 mp3lame opus libvorbis dav1d libvpx libwebp
 DEPS="$WORK/vcpkg/installed/jave-osx"
 
