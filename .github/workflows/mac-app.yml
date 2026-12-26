@@ -53,6 +53,11 @@ jobs:
       - if: matrix.arch == 'x64'
         name: Test the app from the download
         run: bash mac/try-app.sh work/release/JAVE-Mac.zip work/payload/swap.sh
+      - if: matrix.arch == 'x64'
+        name: Time the speech engine (never holds up a release)
+        continue-on-error: true
+        timeout-minutes: 17
+        run: bash mac/try-speech.sh work/try/JAVE.app work/speech.aiff
       - if: always() && matrix.arch == 'x64'
         uses: actions/upload-artifact@v7
         with:
