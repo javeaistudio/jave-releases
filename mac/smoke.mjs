@@ -60,6 +60,11 @@ if (!(plain > 0.9)) fail('the exported picture does not match the clip');
 if (!(titled < plain - 0.002)) fail('the title is not in the picture');
 if (process.env.SMOKE_KEEP) ff('-v', 'error', '-ss', '2', '-i', video, '-frames:v', '1', process.env.SMOKE_KEEP);
 
+if (process.env.SMOKE_EXPORT_ONLY) {
+  console.log('EXPORT TEST PASSED');
+  process.exit(0);
+}
+
 // 3. Speech is understood.
 if (speech) {
   const text = jave('timeline', 'transcribe', '--sentences', '--language', 'en');
