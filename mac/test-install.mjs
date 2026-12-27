@@ -31,7 +31,7 @@ async function one(name, want, o = {}) {
   let drops = o.drops ?? 0, counted = 0; const ranges = [];
   const srv = http.createServer((q, r) => {
     const base = `http://127.0.0.1:${srv.address().port}/`;
-    if (q.url === '/install.sh') return r.end(src.replace(/^API=.*/m, `API='${base}api'`).replace(/^KEY=.*/m, `KEY='${key}'`).replace(/^FILES=.*/m, `FILES='${base}dl/'`)
+    if (q.url === '/install.sh') return r.end(src.replace(/^API=.*/m, `API='${base}api'`).replace(/^KEY=.*/m, `KEY='${key}'`).replace(/^TRACK=.*/m, "TRACK='http://127.0.0.1:9/'").replace(/^FILES=.*/m, `FILES='${base}dl/'`)
       .replace(/^APPS=.*/m, `APPS='${apps}'`).replaceAll("'=https'", "'=http'").replace(/^ {2}\[ "\$\(sysctl.*$/m, '').replace(/\bopen "\$app"/g, 'echo "OPENED $app"'));
     if (q.url === '/api') {
       if (o.offline) return q.socket.destroy();

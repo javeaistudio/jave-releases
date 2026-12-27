@@ -2,7 +2,7 @@
 // usage: node smoke.mjs <program> <app folder> <speech audio or ''>
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const [program, app, speech] = process.argv.slice(2);
@@ -60,6 +60,20 @@ if (!(plain > 0.9)) fail('the exported picture does not match the clip');
 if (!(titled < plain - 0.002)) fail('the title is not in the picture');
 if (process.env.SMOKE_KEEP) ff('-v', 'error', '-ss', '2', '-i', video, '-frames:v', '1', process.env.SMOKE_KEEP);
 
+// A title card alone (text on the main track) with an emoji
+// that no Mac font can draw: the words must still be in the picture.
+{
+  const ws2 = join(work, 'ws2'); mkdirSync(ws2);
+  const card = (...args) => run(program, [join(app, 'dist', 'cli.js'), 'timeline', ...args], { ...engine, JAVE_WORKSPACE: ws2 });
+  card('new', '--width', '1280', '--height', '720', '--fps', '30');
+  card('add-text', 'Nandi Hills \u{1F525}', '2');
+  const out = join(work, 'card.mp4');
+  card('export', out);
+  const max = Number(/YMAX=(\d+)/.exec(ff('-ss', '1', '-i', out, '-frames:v', '1', '-vf', 'signalstats,metadata=print', '-f', 'null', '-'))?.[1]);
+  console.log(`title card: brightest point ${max}`);
+  if (!(max > 150)) fail('the title card is empty');
+}
+
 if (process.env.SMOKE_EXPORT_ONLY) {
   console.log('EXPORT TEST PASSED');
   process.exit(0);
@@ -88,6 +102,16 @@ console.log(`accounts: ${account?.mode}`);
 if (!account?.mode || account.mode === 'off') fail('nobody can sign in: this copy was built without accounts');
 const page = await fetch(`http://127.0.0.1:${port}/`).then((r) => r.text());
 if (!/<div id="root"/.test(page)) fail('the app page is empty');
+// A deleted project goes to the Bin, never away for good.
+{
+  const dir = mkdtempSync(join(homedir(), 'jave-delete-test-'));
+  mkdirSync(join(dir, '.jave')); writeFileSync(join(dir, '.jave', 'project.json'), '{}'); writeFileSync(join(dir, 'clip.txt'), 'x');
+  const r = await fetch(`http://127.0.0.1:${port}/api/studio/projects/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ folder: dir }) }).then((x) => x.json(), (e) => ({ error: String(e) }));
+  let bin = 'not readable from here';
+  if (process.platform === 'darwin') try { bin = readdirSync(join(homedir(), '.Trash')).some((f) => dir.endsWith(f.split(' ')[0])) ? 'yes' : 'NO'; } catch {}
+  console.log(`deleted project: ${JSON.stringify(r)}, folder still there: ${existsSync(dir)}, in the Bin: ${bin}`);
+  if (!r.recycled || existsSync(dir) || bin === 'NO') fail('a deleted project did not go to the Bin');
+}
 if (process.platform === 'darwin') {
   child.kill('SIGTERM');
   await new Promise((r) => setTimeout(r, 6000));

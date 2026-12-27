@@ -12,6 +12,7 @@ KEY='gg/QCIcUoHuTC4D+s7tyPAgM8XXRLNT/7qK+026Onkk='
 FILES='https://github.com/javeaistudio/jave-releases/releases/download/'
 # HQ counts new installs by the downloads of this small file.
 COUNTER="${FILES}installer-v1/JAVE-Installer.exe"
+TRACK='https://asia-south1-jave-3577e.cloudfunctions.net/track'
 APPS='/Applications'
 WORK="$HOME/Library/Caches/JAVE Installer"
 
@@ -192,7 +193,11 @@ main() {
     stop 'JAVE could not be put in Applications. Please run the command again.'
   fi
   rm -rf "$WORK"
-  [ -n "$had" ] || curl -fsSL --max-time 20 -o /dev/null "$COUNTER" 2>/dev/null
+  if [ -z "$had" ]; then
+    # A new install: one anonymous number for our daily total, nothing about this Mac.
+    curl -fsSL --max-time 20 -o /dev/null "$COUNTER" 2>/dev/null
+    curl -fsS --max-time 15 -o /dev/null -H 'Origin: https://javeai.com' -H 'Content-Type: text/plain' -d '{"e":"mac"}' "$TRACK" 2>/dev/null
+  fi
 
   printf '\n  \033[32mDone. JAVE %s is installed and opening now.\033[0m\n' "$version"
   say 'You can close this window. Updates come from inside the app.'
