@@ -1,0 +1,10 @@
+name: Mac install command
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: macos-26-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: node mac/test-install.mjs
