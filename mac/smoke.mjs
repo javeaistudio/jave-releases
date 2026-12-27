@@ -83,6 +83,9 @@ for (let i = 0; i < 90 && !state; i++) {
 if (!state) fail('the app did not open');
 console.log(`app opened; its own files check: ${state.integrity}`);
 if (state.integrity !== 'ok') fail('JAVE does not accept its own files');
+const account = await fetch(`http://127.0.0.1:${port}/api/account`).then((r) => r.json(), () => null);
+console.log(`accounts: ${account?.mode}`);
+if (!account?.mode || account.mode === 'off') fail('nobody can sign in: this copy was built without accounts');
 const page = await fetch(`http://127.0.0.1:${port}/`).then((r) => r.text());
 if (!/<div id="root"/.test(page)) fail('the app page is empty');
 if (process.platform === 'darwin') {
